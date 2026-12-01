@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using MyLittleRPG_Etape5.Data.Context;
 using MyLittleRPG_Etape5.Helpers;
 using MyLittleRPG_Etape5.Models;
+using MyLittleRPG_Etape5.Models.DTO;
 
 namespace MyLittleRPG_Etape5.Controllers
 {
@@ -14,15 +15,15 @@ namespace MyLittleRPG_Etape5.Controllers
 
         //GET api/Tile/5/5
         [HttpGet("{x}/{y}")]
-        public async Task<ActionResult<Tile>> GetTile(int x, int y)
+        public async Task<ActionResult<TuileDto>> GetTile(int x, int y)
         {
             if (!WorldConfig.IsValid(x, y))
                 return NotFound();
 
-            return await TileHelper.GetOrCreateTile(_context, x, y);
+            //tuile + monstre 
+            return await TileHelper.GetTuileDto(_context, x, y);
         }
 
     }
 
 }
-

@@ -52,6 +52,15 @@ namespace MyLittleRPG_Etape5
 
             var app = builder.Build();
 
+            //Spawn monsters
+            //create scope pour get context
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<Data.Context.RPGContext>();
+                int nb = Helpers.MonstreHelper.SpawnMonstres(context, true).GetAwaiter().GetResult();
+                Console.WriteLine($"{nb} monstres sont apparus.");
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();

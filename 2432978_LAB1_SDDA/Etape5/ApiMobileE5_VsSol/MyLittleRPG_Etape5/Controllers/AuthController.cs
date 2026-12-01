@@ -45,14 +45,16 @@ namespace MyLittleRPG_Etape5.Controllers
             int startX = 10;
             int startY = 10;
             Tile start = await TileHelper.GetOrCreateTile(_context, startX, startY);
-            while (!start.IsTraversable && startX < WorldConfig.Width - 1)
+
+            //go right until traversable or occupied by monstre
+            while ((!start.IsTraversable || await _context.MonsterObject.AnyAsync(m => m.PositionX == startX && m.PositionY == startY)) && startX < WorldConfig.Width - 1)
             {
                 startX++;
                 start = await TileHelper.GetOrCreateTile(_context, startX, startY);
             }
 
             // créer perso du user
-            user.Personnage = new Personnage { Nom = user.Pseudo, PositionX = startX, PositionY = startY };
+            user.Personnage = new Personnage { Nom = user.Pseudo, PositionX = startX, PositionY = startY, SpawnTownX = startX, SpawnTownY = startY };
 
             //Save all (perso+user)
             _context.Utilisateur.Add(user);

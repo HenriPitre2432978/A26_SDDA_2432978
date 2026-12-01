@@ -24,6 +24,8 @@ namespace MyLittleRPG_Etape5.Controllers
             if (perso == null)
                 return NotFound();
 
+            await TileHelper.GetNeighboringTiles(_context, perso);
+
             return Ok(await MyData(perso));
         }
 
@@ -39,7 +41,7 @@ namespace MyLittleRPG_Etape5.Controllers
             if (perso.PointsVie <= 0)
                 return BadRequest(new { message = "Votre personnage est mort. Envoyez un transfert de 200$ à 2432978@etu.cchic.ca pour le réanimer et bouger." });
 
-            //case visée dist 1 
+            //case visée dist 1
             int x = perso.PositionX;
             int y = perso.PositionY;
             switch (r.Direction.ToUpper())
@@ -61,6 +63,10 @@ namespace MyLittleRPG_Etape5.Controllers
 
             if (!tile.IsTraversable)
                 return BadRequest(new { message = $"Impossible de traverser: {tile.TypeTxt}." });
+
+            //monstre sur la case do nothing, return error  
+            if (await _context.MonsterObject.AnyAsync(m => m.PositionX == x && m.PositionY == y))
+                return BadRequest(new { message = "Un monstre bloque le chemin." });
 
             perso.PositionX = x;
             perso.PositionY = y;
@@ -88,11 +94,12 @@ namespace MyLittleRPG_Etape5.Controllers
             if (Math.Abs(x - perso.PositionX) > WorldConfig.Vision || Math.Abs(y - perso.PositionY) > WorldConfig.Vision)
                 return BadRequest(new { message = "Cette tuile est trop loin." });
 
-            var tile = await TileHelper.GetOrCreateTile(_context, x, y);
+            //tuile + monstre if on it
+            TuileDto tuile = await TileHelper.GetTuileDto(_context, x, y);
             await TileHelper.MarquerExploree(_context, perso.idPersonnage, x, y);
             await _context.SaveChangesAsync();
 
-            return Ok(tile);
+            return Ok(tuile);
         }
 
         //Find first character of current authroized user

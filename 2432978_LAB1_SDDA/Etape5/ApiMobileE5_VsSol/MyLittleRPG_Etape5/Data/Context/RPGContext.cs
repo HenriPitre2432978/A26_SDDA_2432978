@@ -10,6 +10,7 @@ namespace MyLittleRPG_Etape5.Data.Context
         public DbSet<Utilisateur> Utilisateur { get; set; }
         public DbSet<Personnage> Personnage { get; set; }
         public DbSet<TuileExploree> TuileExploree { get; set; }
+        public DbSet<MonsterObject> MonsterObject { get; set; }
         public RPGContext(DbContextOptions<RPGContext> options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -27,6 +28,20 @@ namespace MyLittleRPG_Etape5.Data.Context
                 .WithOne(p => p.Utilisateur)
                 .HasForeignKey<Personnage>(p => p.utilisateurID)
                 .IsRequired()
+                .OnDelete(DeleteBehavior.Cascade);
+
+            //MonsterObject -> Monster (can have numerous not unique)
+            modelBuilder.Entity<MonsterObject>()
+                .HasOne(i => i.Monstre)
+                .WithMany()
+                .HasForeignKey(i => i.monstreID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            //MonsterObject get child Tile (max 1 / tuile)
+            modelBuilder.Entity<MonsterObject>()
+                .HasOne(i => i.Tuile)
+                .WithOne()
+                .HasForeignKey<MonsterObject>(i => new { i.PositionX, i.PositionY })
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
