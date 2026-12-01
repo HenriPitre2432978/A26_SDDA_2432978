@@ -114,9 +114,9 @@ function deplacer(direction) {
   });
 }
 
-// data = { personnage, tuiles } (meme réponse pour self et deplacer)
+// data = { joueur, tuiles, centreX, centreY }
 function majJeu(data) {
-  personnage = data.personnage;
+  personnage = data.joueur;
 
   $("#perso-nom").text(personnage.nom);
   $("#perso-niveau").text(personnage.niveau);

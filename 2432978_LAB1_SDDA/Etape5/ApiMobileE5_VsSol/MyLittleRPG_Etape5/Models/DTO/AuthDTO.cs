@@ -2,7 +2,7 @@
 
 namespace MyLittleRPG_Etape5.Models.DTO
 {
-    public class RegisterRequest
+    public class RegisterDTO
     {
         [Required, EmailAddress, MaxLength(255)]
         public string Email { get; set; } = string.Empty;
@@ -14,7 +14,7 @@ namespace MyLittleRPG_Etape5.Models.DTO
         public string Pseudo { get; set; } = string.Empty;
     }
 
-    public class LoginRequest
+    public class LoginDTO
     {
         [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;

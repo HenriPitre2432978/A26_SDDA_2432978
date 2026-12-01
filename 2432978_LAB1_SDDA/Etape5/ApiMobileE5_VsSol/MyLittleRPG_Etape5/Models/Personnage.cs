@@ -21,6 +21,10 @@ namespace MyLittleRPG_Etape5.Models
         public int PositionX { get; set; } = 10;
         public int PositionY { get; set; } = 10;
 
+        //last known home town (respawn)
+        public int SpawnTownX { get; set; } = 10;
+        public int SpawnTownY { get; set; } = 10;
+
         public int utilisateurID { get; set; }
         public Utilisateur? Utilisateur { get; set; }
 

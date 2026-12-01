@@ -8,6 +8,8 @@ namespace MyLittleRPG_Etape5.Models
         [Key]
         public int idMonster { get; set; }
 
+        public int pokemonId { get; set; }
+
         public string Nom { get; set; }
 
         public int PointsVieBase { get; set; }

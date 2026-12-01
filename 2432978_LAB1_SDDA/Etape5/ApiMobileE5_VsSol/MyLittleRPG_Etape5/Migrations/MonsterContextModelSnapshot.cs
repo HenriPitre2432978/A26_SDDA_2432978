@@ -19,6 +19,33 @@ namespace MyLittleRPG_Etape5.Migrations
                 .HasAnnotation("ProductVersion", "8.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("MyLittleRPG_Etape5.Models.InstanceMonstre", b =>
+                {
+                    b.Property<int>("PositionX")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PositionY")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Niveau")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsVieActuels")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsVieMax")
+                        .HasColumnType("int");
+
+                    b.Property<int>("monstreID")
+                        .HasColumnType("int");
+
+                    b.HasKey("PositionX", "PositionY");
+
+                    b.HasIndex("monstreID");
+
+                    b.ToTable("InstanceMonstre");
+                });
+
             modelBuilder.Entity("MyLittleRPG_Etape5.Models.Monster", b =>
                 {
                     b.Property<int>("idMonster")
@@ -51,6 +78,9 @@ namespace MyLittleRPG_Etape5.Migrations
 
                     b.Property<string>("Type2")
                         .HasColumnType("longtext");
+
+                    b.Property<int>("pokemonId")
+                        .HasColumnType("int");
 
                     b.HasKey("idMonster");
 
@@ -93,6 +123,12 @@ namespace MyLittleRPG_Etape5.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("PositionY")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpawnTownX")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpawnTownY")
                         .HasColumnType("int");
 
                     b.Property<int>("utilisateurID")
@@ -183,6 +219,25 @@ namespace MyLittleRPG_Etape5.Migrations
                         .IsUnique();
 
                     b.ToTable("Utilisateur");
+                });
+
+            modelBuilder.Entity("MyLittleRPG_Etape5.Models.InstanceMonstre", b =>
+                {
+                    b.HasOne("MyLittleRPG_Etape5.Models.Monster", "Monstre")
+                        .WithMany()
+                        .HasForeignKey("monstreID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyLittleRPG_Etape5.Models.Tile", "Tuile")
+                        .WithOne()
+                        .HasForeignKey("MyLittleRPG_Etape5.Models.InstanceMonstre", "PositionX", "PositionY")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Monstre");
+
+                    b.Navigation("Tuile");
                 });
 
             modelBuilder.Entity("MyLittleRPG_Etape5.Models.Personnage", b =>

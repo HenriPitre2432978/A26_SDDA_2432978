@@ -24,7 +24,9 @@ namespace MyLittleRPG_Etape5.Controllers
             if (perso == null)
                 return NotFound();
 
-            return Ok(await MyData(perso));
+            await TileHelper.GetNeighboringTiles(_context, perso);
+
+            return Ok(await MyData(perso, WorldConfig.Vision));
         }
 
         // POST api/Personnage/deplacer
@@ -39,7 +41,7 @@ namespace MyLittleRPG_Etape5.Controllers
             if (perso.PointsVie <= 0)
                 return BadRequest(new { message = "Votre personnage est mort. Envoyez un transfert de 200$ à 2432978@etu.cchic.ca pour le réanimer et bouger." });
 
-            //case visée dist 1 
+            //case visée dist 1
             int x = perso.PositionX;
             int y = perso.PositionY;
             switch (r.Direction.ToUpper())
@@ -62,6 +64,10 @@ namespace MyLittleRPG_Etape5.Controllers
             if (!tile.IsTraversable)
                 return BadRequest(new { message = $"Impossible de traverser: {tile.TypeTxt}." });
 
+            //monstre sur la case do nothing, return error  
+            if (await _context.InstanceMonstre.AnyAsync(m => m.PositionX == x && m.PositionY == y))
+                return BadRequest(new { message = "Un monstre bloque le chemin." });
+
             perso.PositionX = x;
             perso.PositionY = y;
             await _context.SaveChangesAsync();
@@ -69,8 +75,8 @@ namespace MyLittleRPG_Etape5.Controllers
             //explore auto les 8 tuiles autour
             await TileHelper.GetNeighboringTiles(_context, perso);
 
-            //send back ok avec details (optimiser requete)
-            return Ok(await MyData(perso));
+            //send back ok avec grille 3x3
+            return Ok(await MyData(perso, 1));
         }
 
         // POST api/Personnage/explorer/5/5
@@ -88,11 +94,12 @@ namespace MyLittleRPG_Etape5.Controllers
             if (Math.Abs(x - perso.PositionX) > WorldConfig.Vision || Math.Abs(y - perso.PositionY) > WorldConfig.Vision)
                 return BadRequest(new { message = "Cette tuile est trop loin." });
 
-            var tile = await TileHelper.GetOrCreateTile(_context, x, y);
+            //tuile + monstre if on it
+            TuileAvecInfosDto tuile = await TileHelper.GetTuileAvecInfos(_context, x, y);
             await TileHelper.MarquerExploree(_context, perso.idPersonnage, x, y);
             await _context.SaveChangesAsync();
 
-            return Ok(tile);
+            return Ok(tuile);
         }
 
         //Find first character of current authroized user
@@ -106,25 +113,33 @@ namespace MyLittleRPG_Etape5.Controllers
         /// Get all relevant game data for specified perosnnage
         /// </summary>
         /// <param name="perso">le personnage en ligne</param>
-        /// <returns>new obj avec infos personnage et tuiles chargées</returns>
-        private async Task<object> MyData(Personnage perso)
+        /// <param name="rayon">1 = 3x3, 2 = 5x5</param>
+        /// <returns>grille avec perso et tuiles chargées</returns>
+        private async Task<GrilleJeuDto> MyData(Personnage perso, int rayon)
         {
-            return new
+            return new GrilleJeuDto
             {
-                personnage = new
-                {
-                    perso.idPersonnage,
-                    perso.Nom,
-                    perso.Niveau,
-                    perso.Experience,
-                    perso.PointsVie,
-                    perso.PointsVieMax,
-                    perso.Force,
-                    perso.Defense,
-                    perso.PositionX,
-                    perso.PositionY
-                },
-                tuiles = await TileHelper.GetTuilesVisibles(_context, perso)
+                CentreX = perso.PositionX,
+                CentreY = perso.PositionY,
+                Joueur = ConvertirJoueurVersDto(perso),
+                Tuiles = await TileHelper.GetTuilesVisibles(_context, perso, rayon)
+            };
+        }
+
+        private static PersonnageDto ConvertirJoueurVersDto(Personnage perso)
+        {
+            return new PersonnageDto
+            {
+                IdPersonnage = perso.idPersonnage,
+                Nom = perso.Nom,
+                Niveau = perso.Niveau,
+                Experience = perso.Experience,
+                PointsVie = perso.PointsVie,
+                PointsVieMax = perso.PointsVieMax,
+                Force = perso.Force,
+                Defense = perso.Defense,
+                PositionX = perso.PositionX,
+                PositionY = perso.PositionY
             };
         }
 
