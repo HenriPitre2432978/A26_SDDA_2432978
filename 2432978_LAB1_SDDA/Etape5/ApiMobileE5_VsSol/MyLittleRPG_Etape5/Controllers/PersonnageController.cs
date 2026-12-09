@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using MyLittleRPG_Etape5.Data.Context;
 using MyLittleRPG_Etape5.Helpers;
+using MyLittleRPG_Etape5.Models.Enums;
 using MyLittleRPG_Etape5.Models;
 using MyLittleRPG_Etape5.Models.DTO;
 using System.Security.Claims;
@@ -44,6 +45,7 @@ namespace MyLittleRPG_Etape5.Controllers
             //case visée dist 1
             int x = perso.PositionX;
             int y = perso.PositionY;
+
             switch (r.Direction.ToUpper())
             {
                 case "N": y--; break;
@@ -55,7 +57,7 @@ namespace MyLittleRPG_Etape5.Controllers
             }
 
             if (!WorldConfig.IsValid(x, y))
-                return BadRequest(new { message = "Vous êtes au bord du monde." });
+                return BadRequest(new { message = "Vous êtes au bord du monde. Ne tombez pas !!" });
 
             var tile = await _context.Tile.FindAsync(x, y);
             if (tile == null)
@@ -64,12 +66,22 @@ namespace MyLittleRPG_Etape5.Controllers
             if (!tile.IsTraversable)
                 return BadRequest(new { message = $"Impossible de traverser: {tile.TypeTxt}." });
 
-            //monstre sur la case do nothing, return error  
+            //monstre sur la case start combat
             if (await _context.InstanceMonstre.AnyAsync(m => m.PositionX == x && m.PositionY == y))
-                return BadRequest(new { message = "Un monstre bloque le chemin." });
+            {
+
+            }
 
             perso.PositionX = x;
             perso.PositionY = y;
+
+            // if tile at current pos = ville makle new spawnpoint xy
+            if (tile.Type == TileType.Ville)
+            {
+                perso.SpawnTownX = perso.PositionX;
+                perso.SpawnTownY = perso.PositionY;
+            }
+
             await _context.SaveChangesAsync();
 
             //explore auto les 8 tuiles autour

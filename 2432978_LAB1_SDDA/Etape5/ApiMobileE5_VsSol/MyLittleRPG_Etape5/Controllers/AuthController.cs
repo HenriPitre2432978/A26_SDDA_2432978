@@ -53,8 +53,11 @@ namespace MyLittleRPG_Etape5.Controllers
                 start = await TileHelper.GetOrCreateTile(_context, startX, startY);
             }
 
+            //set spawn to nearest town of start
+            Tile tempSpawn = await TileHelper.NearestTownT(_context, start.X, start.Y);
+
             // créer perso du user
-            user.Personnage = new Personnage { Nom = user.Pseudo, PositionX = startX, PositionY = startY, SpawnTownX = startX, SpawnTownY = startY };
+            user.Personnage = new Personnage { Nom = user.Pseudo, PositionX = startX, PositionY = startY, SpawnTownX = tempSpawn.X, SpawnTownY = tempSpawn.Y };
 
             //Save all (perso+user)
             _context.Utilisateur.Add(user);
@@ -74,11 +77,11 @@ namespace MyLittleRPG_Etape5.Controllers
             string email = r.Email.Trim().ToLower();
 
             Utilisateur? user = await _context.Utilisateur.FirstOrDefaultAsync(u => u.Email == email);
-            
-            PasswordVerificationResult result = new(); 
+
+            PasswordVerificationResult result = new();
             if (user != null)
                 result = _hasher.VerifyHashedPassword(user, user.MotDePasse, r.MotDePasse);
-            
+
             // si mauvais courriel ou mauvais mdp
             if (user == null || result == PasswordVerificationResult.Failed)
                 return Unauthorized(new { message = "Courriel ou mot de passe invalide." });
