@@ -11,7 +11,7 @@ namespace MyLittleRPG_Etape5.Helpers
         public const int SeuilRespawn = 10;
 
         /// <summary>
-        /// spawn missing monsters max 300 on map
+        /// reseed, calculate and spawn missing monsters max 300 on map
         /// </summary>
         /// <param name="forcer">true au démarrage</param>
         /// <returns>nb de monstres créés</returns>

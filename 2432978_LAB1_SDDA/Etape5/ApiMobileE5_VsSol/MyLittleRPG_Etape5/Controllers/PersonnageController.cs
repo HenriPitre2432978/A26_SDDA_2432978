@@ -53,7 +53,7 @@ namespace MyLittleRPG_Etape5.Controllers
                 case "E": x++; break;
                 case "O": x--; break;
                 default:
-                    return BadRequest(new { message = "Direction invalide (N, S, E ou O)." });
+                    return BadRequest(new { message = "Direction invalide (N, S, E ou O). Comment vous-êtes vous rendus à cette erreur ?" });
             }
 
             if (!WorldConfig.IsValid(x, y))
@@ -61,15 +61,65 @@ namespace MyLittleRPG_Etape5.Controllers
 
             var tile = await _context.Tile.FindAsync(x, y);
             if (tile == null)
-                return BadRequest(new { message = "Cette tuile n'existe pas." });
+                return BadRequest(new { message = "Cette tuile n'existe pas. Comment est-ce possible..." });
 
             if (!tile.IsTraversable)
                 return BadRequest(new { message = $"Impossible de traverser: {tile.TypeTxt}." });
 
-            //monstre sur la case start combat
-            if (await _context.InstanceMonstre.AnyAsync(m => m.PositionX == x && m.PositionY == y))
-            {
+            //get monster? on tile
+            InstanceMonstre? m = await _context.InstanceMonstre.Include(m => m.Monstre)
+                .FirstOrDefaultAsync(m => m.PositionX == x && m.PositionY == y);
 
+            bool victoire = false;
+            if (m != null)
+            {
+                #region if Monster is on tile
+
+                //Pass instances as ref not copied
+                CombatHelper.Fight(perso, m);
+
+                //check victory (according to nb pv, )
+                if (m.PointsVieActuels <= 0)
+                {
+                    /*
+                     o	Le monstre est éliminé de la carte
+                     o	Le joueur entre sur la tuile du monstre
+                     o	Le joueur gagne de l'expérience (voir section gain de niveaux)
+                     */
+
+                    if (perso.PointsVie <= 0)
+                        perso.PointsVie = 1;
+
+                    _context.InstanceMonstre.Remove(m);
+                    victoire = true;
+
+                }
+                //defaite:
+
+                else if (perso.PointsVie <= 0)
+                {
+                    /*
+                    o	Le joueur est téléporté à sa ville domicile
+                    o	Les HP du joueur sont restaurés
+                    o	Le monstre reste sur sa tuile avec ses HP actuels
+                    */
+                    perso.PositionX = perso.SpawnTownX;
+                    perso.PositionY = perso.SpawnTownY;
+                    perso.PointsVie = perso.PointsVieMax;
+
+                    await _context.SaveChangesAsync();
+                    await TileHelper.GetNeighboringTiles(_context, perso);
+
+                    //5x5 au cas ou teleport change view
+                    return Ok(await MyData(perso, WorldConfig.Vision));
+                }
+                //if unsure save pv no move
+                else
+                {
+                    await _context.SaveChangesAsync();
+                    return Ok(await MyData(perso, 1));
+                }
+                #endregion
             }
 
             perso.PositionX = x;
@@ -83,6 +133,10 @@ namespace MyLittleRPG_Etape5.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            //•	Dès que 10 monstres sont vaincus, on en fait réapparaitre jusqu’à ce qu’il y en ait 300. 
+            if (victoire)
+                await MonstreHelper.SpawnMonstres(_context);
 
             //explore auto les 8 tuiles autour
             await TileHelper.GetNeighboringTiles(_context, perso);
