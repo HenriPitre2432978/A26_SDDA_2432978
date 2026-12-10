@@ -5,7 +5,7 @@ namespace MyLittleRPG_Etape5.Models
         public const int Width = 50;
         public const int Height = 50;
 
-        //rayon de vision du perso (2 cases de chaque bord = 5x5)
+        //rayon de vision du player (2 cases de chaque bord = 5x5)
         public const int Vision = 2;
 
         public static bool IsValid(int x, int y)

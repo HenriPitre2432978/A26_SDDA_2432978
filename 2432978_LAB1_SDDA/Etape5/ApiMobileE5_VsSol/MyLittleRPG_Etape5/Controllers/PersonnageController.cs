@@ -21,30 +21,30 @@ namespace MyLittleRPG_Etape5.Controllers
         [HttpGet("self")]
         public async Task<IActionResult> GetSelfPersonnage()
         {
-            var perso = await GetPersonnage();
-            if (perso == null)
+            var player = await GetPersonnage();
+            if (player == null)
                 return NotFound();
 
-            await TileHelper.GetNeighboringTiles(_context, perso);
+            await TileHelper.GetNeighboringTiles(_context, player);
 
-            return Ok(await MyData(perso, WorldConfig.Vision));
+            return Ok(await MyData(player, WorldConfig.Vision));
         }
 
         // POST api/Personnage/deplacer
         [HttpPost("deplacer")]
         public async Task<IActionResult> Deplacer(DeplacementRequest r)
         {
-            var perso = await GetPersonnage();
-            if (perso == null)
+            var player = await GetPersonnage();
+            if (player == null)
                 return NotFound();
 
-            //perso mort peut pas bouger
-            if (perso.PointsVie <= 0)
+            //player mort peut pas bouger
+            if (player.PointsVie <= 0)
                 return BadRequest(new { message = "Votre personnage est mort. Envoyez un transfert de 200$ à 2432978@etu.cchic.ca pour le réanimer et bouger." });
 
             //case visée dist 1
-            int x = perso.PositionX;
-            int y = perso.PositionY;
+            int x = player.PositionX;
+            int y = player.PositionY;
 
             switch (r.Direction.ToUpper())
             {
@@ -70,99 +70,115 @@ namespace MyLittleRPG_Etape5.Controllers
             InstanceMonstre? m = await _context.InstanceMonstre.Include(m => m.Monstre)
                 .FirstOrDefaultAsync(m => m.PositionX == x && m.PositionY == y);
 
-            bool victoire = false;
+            bool win = false;
+            FightResultDTO? fightDto = null;
+
             if (m != null)
             {
-                #region if Monster is on tile
+                #region if Monster is on tile, fight and gain xp
 
                 //Pass instances as ref not copied
-                CombatHelper.Fight(perso, m);
+                fightDto = CombatHelper.Fight(player, m);
 
                 //check victory (according to nb pv, )
-                if (m.PointsVieActuels <= 0)
+                if (m.CurrentHP <= 0)
                 {
                     /*
                      o	Le monstre est éliminé de la carte
                      o	Le joueur entre sur la tuile du monstre
                      o	Le joueur gagne de l'expérience (voir section gain de niveaux)
                      */
+                    win = true;
 
-                    if (perso.PointsVie <= 0)
-                        perso.PointsVie = 1;
+                    if (player.PointsVie <= 0)
+                        player.PointsVie = 1;
 
                     _context.InstanceMonstre.Remove(m);
-                    victoire = true;
 
+                    fightDto.XpGain = CombatHelper.CalcAndGainXP(player, m);
+                    fightDto.TxtResult = FightResult.Victoire;
                 }
                 //defaite:
 
-                else if (perso.PointsVie <= 0)
+                else if (player.PointsVie <= 0)
                 {
                     /*
                     o	Le joueur est téléporté à sa ville domicile
                     o	Les HP du joueur sont restaurés
                     o	Le monstre reste sur sa tuile avec ses HP actuels
                     */
-                    perso.PositionX = perso.SpawnTownX;
-                    perso.PositionY = perso.SpawnTownY;
-                    perso.PointsVie = perso.PointsVieMax;
+                    player.PositionX = player.SpawnTownX;
+                    player.PositionY = player.SpawnTownY;
+                    player.PointsVie = player.PointsVieMax;
 
                     await _context.SaveChangesAsync();
-                    await TileHelper.GetNeighboringTiles(_context, perso);
+                    await TileHelper.GetNeighboringTiles(_context, player);
+
+                    fightDto.TxtResult = FightResult.Defaite;
 
                     //5x5 au cas ou teleport change view
-                    return Ok(await MyData(perso, WorldConfig.Vision));
+                    GameGridDto gridDefaite = await MyData(player, WorldConfig.Vision);
+                    gridDefaite.Combat = fightDto;
+                    return Ok(gridDefaite);
                 }
                 //if unsure save pv no move
                 else
                 {
                     await _context.SaveChangesAsync();
-                    return Ok(await MyData(perso, 1));
+
+                    fightDto.TxtResult = FightResult.Indecis;
+
+                    GameGridDto gridIndecis = await MyData(player, 1);
+                    gridIndecis.Combat = fightDto;
+                    return Ok(gridIndecis);
                 }
                 #endregion
             }
 
-            perso.PositionX = x;
-            perso.PositionY = y;
+            player.PositionX = x;
+            player.PositionY = y;
 
             // if tile at current pos = ville makle new spawnpoint xy
             if (tile.Type == TileType.Ville)
             {
-                perso.SpawnTownX = perso.PositionX;
-                perso.SpawnTownY = perso.PositionY;
+                player.SpawnTownX = player.PositionX;
+                player.SpawnTownY = player.PositionY;
             }
 
             await _context.SaveChangesAsync();
 
             //•	Dès que 10 monstres sont vaincus, on en fait réapparaitre jusqu’à ce qu’il y en ait 300. 
-            if (victoire)
+            if (win)
                 await MonstreHelper.SpawnMonstres(_context);
 
             //explore auto les 8 tuiles autour
-            await TileHelper.GetNeighboringTiles(_context, perso);
+            await TileHelper.GetNeighboringTiles(_context, player);
 
             //send back ok avec grille 3x3
-            return Ok(await MyData(perso, 1));
+            //combat = null si pas de monstre, sinon resultat victoire
+            GameGridDto grid = await MyData(player, 1);
+            grid.Combat = fightDto;
+            return Ok(grid);
         }
 
         // POST api/Personnage/explorer/5/5
         [HttpPost("explorer/{x}/{y}")]
         public async Task<IActionResult> Explorer(int x, int y)
         {
-            var perso = await GetPersonnage();
-            if (perso == null)
+            var player = await GetPersonnage();
+            if (player == null)
                 return NotFound();
 
             if (!WorldConfig.IsValid(x, y))
                 return BadRequest(new { message = "Hors du monde." });
 
             //seulement dans 5x5
-            if (Math.Abs(x - perso.PositionX) > WorldConfig.Vision || Math.Abs(y - perso.PositionY) > WorldConfig.Vision)
+            if (Math.Abs(x - player.PositionX) > WorldConfig.Vision || Math.Abs(y - player.PositionY) > WorldConfig.Vision)
                 return BadRequest(new { message = "Cette tuile est trop loin." });
 
             //tuile + monstre if on it
-            TuileAvecInfosDto tuile = await TileHelper.GetTuileAvecInfos(_context, x, y);
-            await TileHelper.MarquerExploree(_context, perso.idPersonnage, x, y);
+            TileDataDto tuile = await TileHelper.GetTuileAvecInfos(_context, x, y);
+            await TileHelper.MarquerExploree(_context, player.idPersonnage, x, y);
             await _context.SaveChangesAsync();
 
             return Ok(tuile);
@@ -178,34 +194,34 @@ namespace MyLittleRPG_Etape5.Controllers
         /// <summary>
         /// Get all relevant game data for specified perosnnage
         /// </summary>
-        /// <param name="perso">le personnage en ligne</param>
+        /// <param name="player">le personnage en ligne</param>
         /// <param name="rayon">1 = 3x3, 2 = 5x5</param>
-        /// <returns>grille avec perso et tuiles chargées</returns>
-        private async Task<GrilleJeuDto> MyData(Personnage perso, int rayon)
+        /// <returns>grille avec player et tuiles chargées</returns>
+        private async Task<GameGridDto> MyData(Personnage player, int rayon)
         {
-            return new GrilleJeuDto
+            return new GameGridDto
             {
-                CentreX = perso.PositionX,
-                CentreY = perso.PositionY,
-                Joueur = ConvertirJoueurVersDto(perso),
-                Tuiles = await TileHelper.GetTuilesVisibles(_context, perso, rayon)
+                CentreX = player.PositionX,
+                CentreY = player.PositionY,
+                Joueur = ConvertirJoueurVersDto(player),
+                Tuiles = await TileHelper.GetTuilesVisibles(_context, player, rayon)
             };
         }
 
-        private static PersonnageDto ConvertirJoueurVersDto(Personnage perso)
+        private static PlayerDto ConvertirJoueurVersDto(Personnage player)
         {
-            return new PersonnageDto
+            return new PlayerDto
             {
-                IdPersonnage = perso.idPersonnage,
-                Nom = perso.Nom,
-                Niveau = perso.Niveau,
-                Experience = perso.Experience,
-                PointsVie = perso.PointsVie,
-                PointsVieMax = perso.PointsVieMax,
-                Force = perso.Force,
-                Defense = perso.Defense,
-                PositionX = perso.PositionX,
-                PositionY = perso.PositionY
+                IdPersonnage = player.idPersonnage,
+                Nom = player.Nom,
+                Niveau = player.Niveau,
+                Experience = player.Experience,
+                PointsVie = player.PointsVie,
+                PointsVieMax = player.PointsVieMax,
+                Force = player.Force,
+                Defense = player.Defense,
+                PositionX = player.PositionX,
+                PositionY = player.PositionY
             };
         }
 

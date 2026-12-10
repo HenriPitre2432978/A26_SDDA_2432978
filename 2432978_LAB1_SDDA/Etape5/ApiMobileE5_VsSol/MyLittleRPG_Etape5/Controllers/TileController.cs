@@ -15,7 +15,7 @@ namespace MyLittleRPG_Etape5.Controllers
 
         //GET api/Tile/5/5
         [HttpGet("{x}/{y}")]
-        public async Task<ActionResult<TuileAvecInfosDto>> GetTile(int x, int y)
+        public async Task<ActionResult<TileDataDto>> GetTile(int x, int y)
         {
             if (!WorldConfig.IsValid(x, y))
                 return NotFound();

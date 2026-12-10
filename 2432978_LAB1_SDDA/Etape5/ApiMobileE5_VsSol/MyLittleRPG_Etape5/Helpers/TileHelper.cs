@@ -57,7 +57,7 @@ namespace MyLittleRPG_Etape5.Helpers
         }
 
         //Get Tile / Explorer
-        public static async Task<TuileAvecInfosDto> GetTuileAvecInfos(RPGContext context, int x, int y)
+        public static async Task<TileDataDto> GetTuileAvecInfos(RPGContext context, int x, int y)
         {
             Tile tile = await GetOrCreateTile(context, x, y);
 
@@ -76,21 +76,21 @@ namespace MyLittleRPG_Etape5.Helpers
                 context.TuileExploree.Add(new TuileExploree { idPersonnage = idPersonnage, X = x, Y = y });
         }
 
-        //Explore les 8 tuiles autour du perso + celle où il est
-        public static async Task GetNeighboringTiles(RPGContext context, Personnage perso)
+        //Explore les 8 tuiles autour du player + celle où il est
+        public static async Task GetNeighboringTiles(RPGContext context, Personnage player)
         {
             for (int dx = -1; dx <= 1; dx++)
             {
                 for (int dy = -1; dy <= 1; dy++)
                 {
-                    int x = perso.PositionX + dx;
-                    int y = perso.PositionY + dy;
+                    int x = player.PositionX + dx;
+                    int y = player.PositionY + dy;
 
                     if (!WorldConfig.IsValid(x, y))
                         continue;
 
                     await GetOrCreateTile(context, x, y);
-                    await MarquerExploree(context, perso.idPersonnage, x, y);
+                    await MarquerExploree(context, player.idPersonnage, x, y);
                 }
             }
 
@@ -98,15 +98,15 @@ namespace MyLittleRPG_Etape5.Helpers
         }
 
         //rayon 1 = 3x3, 2 = 5x5
-        public static async Task<List<TuileAvecInfosDto>> GetTuilesVisibles(RPGContext context, Personnage perso, int rayon)
+        public static async Task<List<TileDataDto>> GetTuilesVisibles(RPGContext context, Personnage player, int rayon)
         {
-            int minX = perso.PositionX - rayon;
-            int maxX = perso.PositionX + rayon;
-            int minY = perso.PositionY - rayon;
-            int maxY = perso.PositionY + rayon;
+            int minX = player.PositionX - rayon;
+            int maxX = player.PositionX + rayon;
+            int minY = player.PositionY - rayon;
+            int maxY = player.PositionY + rayon;
 
             var explorees = await context.TuileExploree
-                .Where(e => e.idPersonnage == perso.idPersonnage && e.X >= minX && e.X <= maxX && e.Y >= minY && e.Y <= maxY)
+                .Where(e => e.idPersonnage == player.idPersonnage && e.X >= minX && e.X <= maxX && e.Y >= minY && e.Y <= maxY)
                 .ToListAsync();
 
             //get all visibles monsters
@@ -115,7 +115,7 @@ namespace MyLittleRPG_Etape5.Helpers
                 .Where(m => m.PositionX >= minX && m.PositionX <= maxX && m.PositionY >= minY && m.PositionY <= maxY)
                 .ToListAsync();
 
-            List<TuileAvecInfosDto> tuiles = [];
+            List<TileDataDto> tuiles = [];
             foreach (var e in explorees)
             {
                 var tile = await context.Tile.FindAsync(e.X, e.Y);
@@ -132,9 +132,9 @@ namespace MyLittleRPG_Etape5.Helpers
             return allTowns.OrderBy(v => Math.Abs(v.X - x) + Math.Abs(v.Y - y)).FirstOrDefault();
         }
 
-        private static TuileAvecInfosDto ConvertirTuileVersDto(Tile t, InstanceMonstre? m)
+        private static TileDataDto ConvertirTuileVersDto(Tile t, InstanceMonstre? m)
         {
-            return new TuileAvecInfosDto
+            return new TileDataDto
             {
                 X = t.X,
                 Y = t.Y,
@@ -158,12 +158,12 @@ namespace MyLittleRPG_Etape5.Helpers
                 Niveau = m.Niveau,
                 X = m.PositionX,
                 Y = m.PositionY,
-                PointsVieActuels = m.PointsVieActuels,
+                CurrentHP = m.CurrentHP,
                 PointsVieMax = m.PointsVieMax,
                 Attaque = m.Force,
                 Defense = m.Defense,
                 ExperienceDonnee = m.Monstre.ExperienceBase + m.Niveau * 10,
-                EstVivant = m.PointsVieActuels > 0
+                EstVivant = m.CurrentHP > 0
             };
         }
     }

@@ -2,7 +2,7 @@
 
 namespace MyLittleRPG_Etape5.Models
 {
-    //Tuile vue par un perso. Chaque perso a sa propre liste, donc pas un bool dans Tile
+    //Tuile vue par un player. Chaque player a sa propre liste, donc pas un bool dans Tile
     [PrimaryKey(nameof(idPersonnage), nameof(X), nameof(Y))]
     public class TuileExploree
     {

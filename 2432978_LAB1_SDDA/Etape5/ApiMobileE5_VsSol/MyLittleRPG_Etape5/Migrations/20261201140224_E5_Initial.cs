@@ -40,7 +40,7 @@ namespace MyLittleRPG_Etape5.Migrations
                     monstreID = table.Column<int>(type: "int", nullable: false),
                     Niveau = table.Column<int>(type: "int", nullable: false),
                     PointsVieMax = table.Column<int>(type: "int", nullable: false),
-                    PointsVieActuels = table.Column<int>(type: "int", nullable: false)
+                    CurrentHP = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {

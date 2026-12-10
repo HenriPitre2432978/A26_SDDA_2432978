@@ -17,7 +17,7 @@ namespace MyLittleRPG_Etape5.Models
 
         public int Niveau { get; set; }
         public int PointsVieMax { get; set; }
-        public int PointsVieActuels { get; set; }
+        public int CurrentHP { get; set; }
 
         //stat = base + niveau (need Include(Monstre))
         [NotMapped]

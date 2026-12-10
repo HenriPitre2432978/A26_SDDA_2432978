@@ -56,7 +56,7 @@ namespace MyLittleRPG_Etape5.Helpers
                     monstreID = type.idMonster,
                     Niveau = niveau,
                     PointsVieMax = type.PointsVieBase + niveau,
-                    PointsVieActuels = type.PointsVieBase + niveau
+                    CurrentHP = type.PointsVieBase + niveau
                 });
             }
 

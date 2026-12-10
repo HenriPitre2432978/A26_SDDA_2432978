@@ -33,7 +33,7 @@ namespace MyLittleRPG_Etape5.Migrations
                     b.Property<int>("Niveau")
                         .HasColumnType("int");
 
-                    b.Property<int>("PointsVieActuels")
+                    b.Property<int>("CurrentHP")
                         .HasColumnType("int");
 
                     b.Property<int>("PointsVieMax")

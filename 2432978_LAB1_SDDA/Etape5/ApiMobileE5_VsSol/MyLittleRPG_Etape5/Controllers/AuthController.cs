@@ -56,10 +56,10 @@ namespace MyLittleRPG_Etape5.Controllers
             //set spawn to nearest town of start
             Tile? tempSpawn = await TileHelper.NearestTownT(_context, start.X, start.Y);
 
-            // créer perso du user
+            // créer player du user
             user.Personnage = new Personnage { Nom = user.Pseudo, PositionX = startX, PositionY = startY, SpawnTownX = tempSpawn?.X ?? startX, SpawnTownY = tempSpawn?.Y ?? startY };
 
-            //Save all (perso+user)
+            //Save all (player+user)
             _context.Utilisateur.Add(user);
             await _context.SaveChangesAsync();
 
