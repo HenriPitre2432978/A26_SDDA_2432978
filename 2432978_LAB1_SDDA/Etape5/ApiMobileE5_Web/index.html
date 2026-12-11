@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-bs-theme="light">
   <head>
     <title>Visualisateur de Monde RPG</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +29,7 @@
     <!-- #endregion -->
   </head>
 
-  <body class="bg-dark text-white">
+  <body class="bg-body text-body">
     <header>
       <!--#region Titre/Soustitre -->
       <div class="m-5 text-center rounded-pill bg-primary bg-opacity-10 p-3">
@@ -48,9 +48,15 @@
         </p>
         <button
           id="btn-logout"
-          class="btn btn-outline-light btn-sm rounded-pill px-3"
+          class="btn btn-outline-secondary btn-sm rounded-pill px-3"
           style="display: none">
           Déconnexion
+        </button>
+        <!-- mode clair (defaut) / sombre -->
+        <button
+          id="btn-theme"
+          class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+          🌙
         </button>
       </div>
       <!--#endregion-->
@@ -123,7 +129,7 @@
           <div class="d-flex">
             <h3><strong>🧙 Personnage</strong></h3>
             <button
-              class="btn text-white ms-auto"
+              class="btn text-body ms-auto"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#collapsePerso"
@@ -173,7 +179,7 @@
           <div class="d-flex">
             <h3><strong>📊Informations</strong></h3>
             <button
-              class="btn text-white ms-auto"
+              class="btn text-body ms-auto"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#collapseInfo"
@@ -210,7 +216,7 @@
           <div class="d-flex">
             <h3><strong>🧭 Navigation</strong></h3>
             <button
-              class="btn text-white ms-auto"
+              class="btn text-body ms-auto"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#collapseNav"
@@ -256,7 +262,7 @@
           <div class="d-flex">
             <h3><strong>🏷️ Légende</strong></h3>
             <button
-              class="btn text-white ms-auto"
+              class="btn text-body ms-auto"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#collapseLegende"
@@ -311,7 +317,7 @@
           <div class="d-flex">
             <h3><strong>🎯 Tuile sélectionnée</strong></h3>
             <button
-              class="btn text-white ms-auto"
+              class="btn text-body ms-auto"
               type="button"
               data-bs-toggle="collapse"
               data-bs-target="#collapseTuile"

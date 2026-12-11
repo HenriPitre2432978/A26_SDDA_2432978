@@ -370,6 +370,17 @@ $("#btn-sim-lancer").on("click", function () {
 
 // #endregion
 
+// #region Theme
+
+//click changes theme with bootstrap
+$("#btn-theme").on("click", function () {
+  const nouveau = $("html").attr("data-bs-theme") === "dark" ? "light" : "dark";
+  $("html").attr("data-bs-theme", nouveau);
+  $(this).text(nouveau === "dark" ? "☀️" : "🌙");
+});
+
+// #endregion
+
 // #region Appels API
 
 // tous les appels passent ici pour ajouter le token
