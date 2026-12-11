@@ -10,6 +10,9 @@ const VISION = 2;
 
 let personnage = null;
 
+// used to get real loaded tiles if deplacer sends back only the around 3x3
+let gridMemory = {};
+
 //Fct au démarrage (loading)
 $(function () {
   majInfosStatiques();
@@ -56,6 +59,7 @@ $("#btn-logout").on("click", function () {
     // le serveur garde pas le token, c'est le client qui l'oublie
     localStorage.removeItem("token");
     personnage = null;
+    gridMemory = {}; //empty grid for next login
     afficherConnexion();
   });
 });
@@ -161,6 +165,9 @@ function moveMsg(data)
 // #region Carte
 
 function dessinerCarte(tuiles) {
+  //save les nouvelles tuiles en ecrasant anciennes infos
+  tuiles.forEach((t) => (gridMemory[`${t.x},${t.y}`] = t));
+
   $("#map-grid").empty();
 
   for (
@@ -179,7 +186,8 @@ function dessinerCarte(tuiles) {
         $tuile.addClass("tile-perso");
       }
 
-      const data = tuiles.find((t) => t.x === x && t.y === y);
+      //get tile from real memory not only loaded visible ones
+      const data = gridMemory[`${x},${y}`];
       if (data) {
         afficherTuile($tuile, data);
       }
@@ -208,6 +216,8 @@ function explorerTuile(x, y, $tuile) {
     null,
     $("#deplacement-message"),
   ).done(function (data) {
+    //Assign newly discovered tile to memory
+    gridMemory[`${x},${y}`] = data;
     afficherTuile($tuile, data);
     afficherSelection(data, x, y);
   });
@@ -268,6 +278,7 @@ function afficherSelection(data, x, y) {
 
   //load & show monster info if on tile, else hide all
   const m = data.monstre;
+  selMonster = m; //assign to simulate
   if (m) {
     $("#side-m-img").attr({ src: m.spriteUrl, alt: m.nom });
     $("#side-m-name-value").text(m.nom);
@@ -309,6 +320,53 @@ function majStatutApi(ok) {
     .text(ok ? "Connecté" : "Hors ligne")
     .css("color", ok ? "limegreen" : "red");
 }
+
+// #endregion
+
+// #region fight sim
+
+let selMonster = null;
+
+$("#btn-simulateur").on("click", () => $("#simulateur").toggle());
+
+//seed with last selected monster
+$("#btn-sim-charger").on("click", function () {
+  if (!selMonster) {
+    $("#sim-res").text("Sélectionnez un monstre avant tout!");
+    return;
+  }
+  $("#sim-pv").val(selMonster.currentHP);
+  $("#sim-att").val(selMonster.attaque);
+  $("#sim-def").val(selMonster.defense);
+});
+
+$("#btn-sim-lancer").on("click", function () {
+  if (!personnage) return;
+
+  const pvMonstre = Number($("#sim-pv").val());
+  const attMonstre = Number($("#sim-att").val());
+  const defMonstre = Number($("#sim-def").val());
+
+  //(force - defense) * facteur, min 0
+  const dmg = (f, d, facteur) => Math.max(0, Math.floor((f - d) * facteur));
+
+  //facteur min 0.8 et max 1.25
+  const auMonstreMin = dmg(personnage.force, defMonstre, 0.8);
+  const auMonstreMax = dmg(personnage.force, defMonstre, 1.25);
+  const auJoueurMin = dmg(attMonstre, personnage.defense, 0.8);
+  const auJoueurMax = dmg(attMonstre, personnage.defense, 1.25);
+
+  let res = "Indécis (Personne ne mourra en 1 coup)";
+  if (auMonstreMin >= pvMonstre) res = "Victoire certaine";
+  else if (auMonstreMax >= pvMonstre) res = "Victoire possible";
+  else if (auJoueurMax >= personnage.pointsVie) res = "Défaite possible";
+
+  $("#sim-res").html(
+    `Vous infligez: ${auMonstreMin} à ${auMonstreMax}<br>` +
+      `Vous recevez: ${auJoueurMin} à ${auJoueurMax}<br>` +
+      `<strong>${res}</strong>`,
+  );
+});
 
 // #endregion
 

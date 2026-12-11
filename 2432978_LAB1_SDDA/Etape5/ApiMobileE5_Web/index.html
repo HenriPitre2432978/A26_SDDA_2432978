@@ -387,6 +387,35 @@
 
           </div>
         </div>
+
+        <!--#region fight simulator -->
+        <div class="rounded-5 bg-primary bg-opacity-10 p-4 mt-4">
+          <button id="btn-simulateur" class="btn btn-warning w-100">
+            ⚔️ Simulateur de combat
+          </button>
+
+          <div id="simulateur" class="mt-3" style="display: none">
+            <button id="btn-sim-charger" class="btn btn-secondary btn-sm mb-2">
+              Charger le monstre sélectionné
+            </button>
+            <p class="stat-row">
+              PV monstre:
+              <input id="sim-pv" type="number" value="20" class="w-25" />
+            </p>
+            <p class="stat-row">
+              Attaque monstre:
+              <input id="sim-att" type="number" value="10" class="w-25" />
+            </p>
+            <p class="stat-row">
+              Défense monstre:
+              <input id="sim-def" type="number" value="5" class="w-25" />
+            </p>
+            <button id="btn-sim-lancer" class="btn btn-light w-100">Simuler</button>
+            <p id="sim-res" class="mt-2 mb-0"></p>
+          </div>
+        </div>
+        <!--#endregion-->
+        
         <!--#endregion-->
       </aside>
       <main class="m-4 bg-primary rounded-5 p-3 bg-opacity-10">
