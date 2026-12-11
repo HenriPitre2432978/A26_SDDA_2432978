@@ -11,13 +11,6 @@ namespace MyLittleRPG_Etape5.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<int>(
-                name: "pokemonId",
-                table: "Monster",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
-
-            migrationBuilder.AddColumn<int>(
                 name: "SpawnTownX",
                 table: "Personnage",
                 type: "int",
@@ -66,7 +59,6 @@ namespace MyLittleRPG_Etape5.Migrations
                 column: "monstreID");
 
             migrationBuilder.Sql("UPDATE Personnage SET SpawnTownX = PositionX, SpawnTownY = PositionY;");
-            migrationBuilder.Sql("UPDATE Monster SET pokemonId = idMonster;");
         }
 
         /// <inheritdoc />
@@ -74,10 +66,6 @@ namespace MyLittleRPG_Etape5.Migrations
         {
             migrationBuilder.DropTable(
                 name: "InstanceMonstre");
-
-            migrationBuilder.DropColumn(
-                name: "pokemonId",
-                table: "Monster");
 
             migrationBuilder.DropColumn(
                 name: "SpawnTownX",

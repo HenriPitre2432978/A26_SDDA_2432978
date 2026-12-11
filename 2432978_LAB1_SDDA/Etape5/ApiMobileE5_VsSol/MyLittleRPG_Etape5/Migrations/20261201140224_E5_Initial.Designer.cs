@@ -82,9 +82,6 @@ namespace MyLittleRPG_Etape5.Migrations
                     b.Property<string>("Type2")
                         .HasColumnType("longtext");
 
-                    b.Property<int>("pokemonId")
-                        .HasColumnType("int");
-
                     b.HasKey("idMonster");
 
                     b.ToTable("Monster");

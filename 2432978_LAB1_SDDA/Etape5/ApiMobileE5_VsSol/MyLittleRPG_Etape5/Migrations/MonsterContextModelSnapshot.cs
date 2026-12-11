@@ -27,10 +27,10 @@ namespace MyLittleRPG_Etape5.Migrations
                     b.Property<int>("PositionY")
                         .HasColumnType("int");
 
-                    b.Property<int>("Niveau")
+                    b.Property<int>("CurrentHP")
                         .HasColumnType("int");
 
-                    b.Property<int>("CurrentHP")
+                    b.Property<int>("Niveau")
                         .HasColumnType("int");
 
                     b.Property<int>("PointsVieMax")
@@ -78,9 +78,6 @@ namespace MyLittleRPG_Etape5.Migrations
 
                     b.Property<string>("Type2")
                         .HasColumnType("longtext");
-
-                    b.Property<int>("pokemonId")
-                        .HasColumnType("int");
 
                     b.HasKey("idMonster");
 

@@ -110,6 +110,7 @@ function deplacer(direction) {
     { direction: direction },
     $("#deplacement-message"),
   ).done(function (data) {
+    moveMsg(data,direction);
     majJeu(data);
   });
 }
@@ -131,6 +132,29 @@ function majJeu(data) {
   majInfosStatiques();
 }
 
+function moveMsg(data)
+{
+  if (data.combat)
+  {
+    let msg = "";
+    //TODO: not hardcode
+    //enum txtResult = text dans JsonConverter dans l'api
+    switch (data.combat.txtResult) {
+    case "Victoire":
+      msg = `⚔️ Monstre vaincu ! 💘 -${data.combat.playerDmg} PV, 💠 +${data.combat.xpGain} XP`;
+      break;
+  
+      case "Defaite":
+      msg = `⚔️ Défaite... 🏥Vous avez été téléporté au points de réapparition.`;
+      break;
+
+      default:
+      msg = `⚔️ Combat Indécis ! 💘: -${data.combat.playerDmg} PV,  🏹: ${data.combat.monsterDmg} PV infligés. ❤️‍🩹👹: ${data.combat.monsterHpLeft} PV restants.`;
+      break;
+    }
+    $("#deplacement-message").text(msg);
+  }   
+}
 // #endregion
 
 // #region Carte
@@ -220,7 +244,18 @@ function afficherTuile($tuile, data) {
     //fallback img not working
     $tuile.text(data.typeTxt);
   }
-}
+
+  if (data.monstre)
+  {
+    const $img = $("<img>", {
+      src: data.monstre.spriteUrl,
+      alt: `${data.monstre.nom}`,
+      class: "monster-img",
+      title: `⚔️ #${data.monstre.monstreId} | ${data.monstre.nom} - 💠${data.monstre.niveau}`
+    });
+    $tuile.append($img);
+  }
+  }
 
 function afficherSelection(data, x, y) {
   $("#tuile-pos-value").text(`(${x}, ${y})`);
