@@ -221,7 +221,9 @@ namespace MyLittleRPG_Etape5.Controllers
                 Force = player.Force,
                 Defense = player.Defense,
                 PositionX = player.PositionX,
-                PositionY = player.PositionY
+                PositionY = player.PositionY,
+                SpawnTownX = player.SpawnTownX,
+                SpawnTownY = player.SpawnTownY
             };
         }
 

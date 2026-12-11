@@ -126,6 +126,7 @@ function majJeu(data) {
   $("#perso-force").text(personnage.force);
   $("#perso-defense").text(personnage.defense);
   $("#perso-pos").text(`(${personnage.positionX}, ${personnage.positionY})`);
+  $("#respawn-pos").text(`(${personnage.spawnTownX}, ${personnage.spawnTownY})`);
   $("#posTop").text(`(${personnage.positionX}, ${personnage.positionY})`);
 
   dessinerCarte(data.tuiles);
@@ -264,6 +265,21 @@ function afficherSelection(data, x, y) {
   $("#tuile-desc-value").text(
     data.description || `Tuile ${data.typeTxt} en position (${x},${y})`,
   );
+
+  //load & show monster info if on tile, else hide all
+  const m = data.monstre;
+  if (m) {
+    $("#side-m-img").attr({ src: m.spriteUrl, alt: m.nom });
+    $("#side-m-name-value").text(m.nom);
+    $("#side-m-lvl-value").text(m.niveau);
+    $("#side-m-hp-value").text(`${m.currentHP} / ${m.pointsVieMax}`);
+    $("#side-m-att-value").text(m.attaque);
+    $("#side-m-def-value").text(m.defense);
+    $("#side-m-xp-value").text(`+${m.experienceDonnee} XP`);
+    $("#side-monstre").show();
+  } else {
+    $("#side-monstre").hide();
+  }
 }
 
 // #endregion

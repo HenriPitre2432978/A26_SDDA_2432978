@@ -162,6 +162,10 @@
             Position:
             <span id="perso-pos">-</span>
           </p>
+          <p class="stat-row">
+            Réapparition:
+            <span id="respawn-pos">-</span>
+          </p>
           </div>
         </div>
 
@@ -318,6 +322,7 @@
           </div>
           <div class="collapse" id="collapseTuile">
             <hr />
+          <h5>🗺️ Données de base</h5>
           <p id="tuile-pos" class="stat-row">
             Position:
             <span id="tuile-pos-value">-</span>
@@ -340,6 +345,46 @@
               Cliquez sur une tuile de la carte
             </div>
           </div>
+
+          <!-- hide if tile is empty -->
+          <div id="side-monstre" style="display: none">
+            <hr />
+            <h5>👹 Monstre</h5>
+
+            <!-- img + side info -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <img id="side-m-img" width="96" height="96" />
+              <div class="flex-fill">
+                <p id="side-m-name-lbl" class="stat-row">
+                  Nom:
+                  <span id="side-m-name-value">-</span>
+                </p>
+                <p id="side-m-lvl-lbl" class="stat-row">
+                  Niveau:
+                  <span id="side-m-lvl-value">-</span>
+                </p>
+                <p id="side-m-hp-lbl" class="stat-row mb-0">
+                  PV:
+                  <span id="side-m-hp-value">-</span>
+                </p>
+              </div>
+            </div>
+            
+            <!--Infos below img -->
+            <p id="side-m-att-lbl" class="stat-row">
+              Attaque:
+              <span id="side-m-att-value">-</span>
+            </p>
+            <p id="side-m-def-lbl" class="stat-row">
+              Défense:
+              <span id="side-m-def-value">-</span>
+            </p>
+            <p id="side-m-xp-lbl" class="stat-row">
+              Gain d'XP potentiel:
+              <span id="side-m-xp-value">-</span>
+            </p>
+          </div>
+
           </div>
         </div>
         <!--#endregion-->

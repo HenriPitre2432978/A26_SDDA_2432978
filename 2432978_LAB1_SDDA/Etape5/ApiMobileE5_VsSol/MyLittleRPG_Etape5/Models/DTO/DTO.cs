@@ -53,6 +53,9 @@ namespace MyLittleRPG_Etape5.Models.DTO
         public int Defense { get; set; }
         public int PositionX { get; set; }
         public int PositionY { get; set; }
+
+        public int SpawnTownX { get; set; }
+        public int SpawnTownY { get; set; }
     }
 
     // DTO pour grid 3x3 autour joueur
